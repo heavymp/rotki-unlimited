@@ -92,6 +92,10 @@ const colors = {
 
 const logger = consola.withTag(colors.cyan('dev'));
 
+const PYTHON_CMD = process.env.VIRTUAL_ENV
+  ? path.join(process.env.VIRTUAL_ENV, platform() === 'win32' ? 'Scripts\\python.exe' : 'bin/python3')
+  : 'python3';
+
 if (!process.env.VIRTUAL_ENV) {
   logger.info('No python virtual environment detected');
   process.exit(1);
@@ -212,7 +216,7 @@ async function startPythonBackend(
 
   const args = [
     ...(profilingArgs ? profilingArgs.split(' ') : []),
-    ...(profilingCmd ? ['python'] : []),
+    ...(profilingCmd ? [PYTHON_CMD] : []),
     '-m',
     'rotkehlchen',
     '--rest-api-port',
@@ -223,7 +227,7 @@ async function startPythonBackend(
     `${path.join(logDir, 'backend.log')}`,
   ];
 
-  startProcess(profilingCmd ?? 'python', colors.yellow(BACKEND), BACKEND, args, {
+  startProcess(profilingCmd ?? PYTHON_CMD, colors.yellow(BACKEND), BACKEND, args, {
     cwd: path.join('..'),
   });
   return availableWebPort;
